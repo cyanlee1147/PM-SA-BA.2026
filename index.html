@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>職涯方向比較</title>
+<style>
+:root {
+  --bg: #0a0e1a;
+  --card: #0f1525;
+  --border: rgba(255,255,255,0.07);
+  --pm: #7C6AF5;
+  --pm-l: #A99EF8;
+  --pm-bg: rgba(124,106,245,0.08);
+  --sa: #2AAFB0;
+  --sa-l: #5DCFCF;
+  --sa-bg: rgba(42,175,176,0.08);
+  --ba: #E8934A;
+  --ba-l: #F0B080;
+  --ba-bg: rgba(232,147,74,0.08);
+  --text: #E8EDF8;
+  --muted: rgba(232,237,248,0.5);
+  --gold: #C9A84C;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans CJK TC', 'Noto Serif CJK TC', sans-serif;
+  min-height: 100vh;
+  padding: 28px 16px 60px;
+  line-height: 1.7;
+}
+
+h1 { text-align:center; font-size:20px; color:#E8EDF8; letter-spacing:3px; margin-bottom:4px; font-weight:700; }
+.subtitle { text-align:center; font-size:11px; color:var(--muted); letter-spacing:2px; margin-bottom:6px; }
+.intro-note {
+  text-align:center; font-size:12px;
+  background: rgba(201,168,76,0.08);
+  border: 1px solid rgba(201,168,76,0.25);
+  border-radius:8px; padding:10px 16px;
+  color:rgba(232,237,248,0.8);
+  margin-bottom:20px; line-height:1.9;
+}
+.intro-note span { color:#E8C97A; font-weight:600; }
+
+.divider { display:flex; align-items:center; gap:8px; margin:14px 0; }
+.dl { flex:1; height:0.5px; background:linear-gradient(to right,transparent,rgba(255,255,255,0.15),transparent); }
+.dd { color:rgba(255,255,255,0.2); font-size:8px; }
+
+/* Tab selector */
+.tabs { display:flex; gap:8px; margin-bottom:16px; }
+.tab {
+  flex:1; padding:10px 8px; border-radius:8px; text-align:center;
+  font-size:12px; font-weight:700; cursor:pointer; letter-spacing:1px;
+  border:1px solid transparent; transition:all 0.2s;
+}
+.tab-pm  { border-color:rgba(124,106,245,0.3); color:var(--pm-l); background:var(--pm-bg); }
+.tab-sa  { border-color:rgba(42,175,176,0.3); color:var(--sa-l); background:var(--sa-bg); }
+.tab-ba  { border-color:rgba(232,147,74,0.3); color:var(--ba-l); background:var(--ba-bg); }
+.tab.active.tab-pm  { background:rgba(124,106,245,0.2); border-color:var(--pm); }
+.tab.active.tab-sa  { background:rgba(42,175,176,0.2); border-color:var(--sa); }
+.tab.active.tab-ba  { background:rgba(232,147,74,0.2); border-color:var(--ba); }
+
+/* Career panels */
+.panel { display:none; }
+.panel.active { display:block; }
+
+/* Header card */
+.role-header {
+  border-radius:10px; padding:16px 18px; margin-bottom:12px;
+  display:flex; align-items:flex-start; gap:14px;
+}
+.role-icon { font-size:28px; flex-shrink:0; }
+.role-title { font-size:18px; font-weight:700; letter-spacing:1px; margin-bottom:3px; }
+.role-en { font-size:10px; letter-spacing:2px; opacity:0.6; margin-bottom:6px; }
+.role-tagline { font-size:12px; opacity:0.85; line-height:1.8; }
+.salary-badge {
+  margin-left:auto; flex-shrink:0; text-align:center;
+  padding:6px 12px; border-radius:20px; font-size:11px; font-weight:700;
+}
+
+/* Section */
+.sec { border-radius:8px; padding:14px 16px; margin-bottom:10px; }
+.sec-title { font-size:11px; letter-spacing:2px; font-weight:700; margin-bottom:10px; opacity:0.9; }
+.sec-title::before { content:'◆ '; font-size:7px; }
+
+/* Daily work list */
+.work-list { list-style:none; }
+.work-list li {
+  font-size:12px; color:rgba(232,237,248,0.85); line-height:1.9;
+  padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.05);
+  display:flex; gap:8px;
+}
+.work-list li:last-child { border-bottom:none; }
+.wl-dot { flex-shrink:0; margin-top:6px; width:5px; height:5px; border-radius:50%; }
+
+/* Skills grid */
+.skills-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.skill-item {
+  background:rgba(255,255,255,0.04); border-radius:6px;
+  padding:8px 10px;
+}
+.skill-name { font-size:11px; font-weight:700; margin-bottom:3px; }
+.skill-note { font-size:10px; color:var(--muted); line-height:1.7; }
+.skill-level {
+  display:flex; gap:2px; margin-top:4px;
+}
+.sl { width:12px; height:4px; border-radius:2px; background:rgba(255,255,255,0.08); }
+.sl.on { }
+
+/* Personality */
+.traits { display:flex; flex-wrap:wrap; gap:6px; }
+.trait {
+  font-size:10.5px; padding:4px 10px; border-radius:20px;
+  border:1px solid; letter-spacing:0.5px;
+}
+
+/* Fit score */
+.fit-section { border-radius:8px; padding:14px 16px; margin-bottom:10px; }
+.fit-row { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.fit-label { width:80px; font-size:10px; color:var(--muted); flex-shrink:0; }
+.fit-bar-bg { flex:1; height:7px; background:rgba(255,255,255,0.06); border-radius:4px; overflow:hidden; }
+.fit-fill { height:100%; border-radius:4px; }
+.fit-score { width:28px; font-size:10px; text-align:right; }
+
+/* You box */
+.you-box { border-radius:8px; padding:14px 16px; margin-bottom:10px; }
+.you-box-title { font-size:11px; font-weight:700; letter-spacing:2px; margin-bottom:8px; }
+.you-pros, .you-cons { font-size:11.5px; line-height:1.9; color:rgba(232,237,248,0.85); }
+.you-pros li { color:rgba(93,207,111,0.9); }
+.you-pros li span, .you-cons li span { color:rgba(232,237,248,0.85); }
+.you-cons li { color:rgba(240,180,80,0.9); }
+ul { list-style:none; }
+ul li::before { margin-right:6px; }
+.you-pros li::before { content:'✓'; }
+.you-cons li::before { content:'△'; }
+
+/* Roadmap */
+.roadmap { }
+.rm-step {
+  display:flex; gap:10px; margin-bottom:10px; position:relative;
+}
+.rm-left { display:flex; flex-direction:column; align-items:center; flex-shrink:0; width:20px; }
+.rm-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; margin-top:3px; }
+.rm-line { width:1px; flex:1; margin-top:3px; background:rgba(255,255,255,0.08); }
+.rm-content { flex:1; }
+.rm-period { font-size:9px; letter-spacing:1px; font-weight:700; margin-bottom:2px; }
+.rm-text { font-size:11px; color:rgba(232,237,248,0.82); line-height:1.85; }
+
+/* Compare table */
+.compare-table {
+  width:100%; border-collapse:collapse; font-size:11px;
+  border-radius:8px; overflow:hidden; margin-top:8px;
+}
+.compare-table th {
+  padding:8px 10px; text-align:center; font-size:10px;
+  letter-spacing:1px; font-weight:700;
+}
+.compare-table td { padding:8px 10px; border-top:1px solid rgba(255,255,255,0.05); line-height:1.8; }
+.compare-table tr:first-child td { border-top:none; }
+.compare-table .row-label { color:var(--muted); font-size:10px; width:70px; }
+
+/* verdict */
+.verdict {
+  border-radius:10px; padding:16px; margin-top:16px;
+  background:rgba(201,168,76,0.07); border:1px solid rgba(201,168,76,0.3);
+}
+.verdict-title { font-size:12px; color:#E8C97A; font-weight:700; letter-spacing:2px; margin-bottom:8px; }
+.verdict-text { font-size:12px; color:rgba(232,237,248,0.88); line-height:2; }
+.hl { color:#E8C97A; font-weight:700; }
+.hl-pm { color:var(--pm-l); font-weight:700; }
+.hl-sa { color:var(--sa-l); font-weight:700; }
+.hl-ba { color:var(--ba-l); font-weight:700; }
+</style>
+</head>
+<body>
+
+<h1>職涯方向深度比較</h1>
+<div class="subtitle">PM · SA · 營運分析師 · 適合你的路在哪裡</div>
+
+<div class="intro-note">
+  你的背景：<span>行政經驗 + 資管在讀 + 擅長AI工具與流程整理</span><br>
+  這三個職位都在軟體業、都能遠距、都有年薪百萬的潛力。但方向不同，適合的人也不同。
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <div class="tab tab-pm active" onclick="switchTab('pm')">產品經理<br><span style="font-size:9px;font-weight:400;">PM</span></div>
+  <div class="tab tab-sa" onclick="switchTab('sa')">系統分析師<br><span style="font-size:9px;font-weight:400;">SA</span></div>
+  <div class="tab tab-ba" onclick="switchTab('ba')">營運分析師<br><span style="font-size:9px;font-weight:400;">BA</span></div>
+</div>
+
+<!-- ══ PM Panel ══════════════════════════════════════════════════════════ -->
+<div class="panel active" id="panel-pm">
+
+  <div class="role-header" style="background:var(--pm-bg); border:1px solid rgba(124,106,245,0.25);">
+    <div class="role-icon">🧭</div>
+    <div>
+      <div class="role-title" style="color:var(--pm-l)">產品經理</div>
+      <div class="role-en">PRODUCT MANAGER</div>
+      <div class="role-tagline">負責決定「做什麼」和「為什麼做」。<br>是工程師、設計師、業務之間的橋梁，也是產品的靈魂人物。</div>
+    </div>
+    <div class="salary-badge" style="background:rgba(124,106,245,0.15); border:1px solid rgba(124,106,245,0.4); color:var(--pm-l);">
+      年薪<br>80–150萬+
+    </div>
+  </div>
+
+  <!-- Daily Work -->
+  <div class="sec" style="background:rgba(124,106,245,0.06); border:1px solid rgba(124,106,245,0.15);">
+    <div class="sec-title" style="color:var(--pm-l)">每天在做什麼</div>
+    <ul class="work-list">
+      <li><div class="wl-dot" style="background:var(--pm)"></div>與工程師開會確認功能開發進度，解決卡關問題</li>
+      <li><div class="wl-dot" style="background:var(--pm)"></div>撰寫PRD（產品需求文件），把用戶需求翻譯成規格</li>
+      <li><div class="wl-dot" style="background:var(--pm)"></div>分析用戶數據，找出哪些功能被用、哪些沒人用</li>
+      <li><div class="wl-dot" style="background:var(--pm)"></div>與業務、客服開會，收集市場和用戶反饋</li>
+      <li><div class="wl-dot" style="background:var(--pm)"></div>決定功能優先順序，說服各方接受你的判斷</li>
+      <li><div class="wl-dot" style="background:var(--pm)"></div>畫wireframe（產品雛形草圖）與設計師討論UI</li>
+    </ul>
+  </div>
+
+  <!-- Skills -->
+  <div class="sec" style="background:rgba(124,106,245,0.06); border:1px solid rgba(124,106,245,0.15);">
+    <div class="sec-title" style="color:var(--pm-l)">需要具備的能力</div>
+    <div class="skills-grid">
+      <div class="skill-item">
+        <div class="skill-name" style="color:var(--pm-l)">邏輯思維</div>
+        <div class="skill-note">能把模糊需求拆解成清晰規格</div>
+        <div class="skill-level"><div class="sl on" style="background:var(--pm)"></div><div class="sl on" style="background:var(--pm)"></div><div class="sl on" style="background:var(--pm)"></div><div class="sl on" style="background:var(--pm)"></div><div class="sl on" style="background:var(--pm)"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name" style="color:var(--pm-l)">溝通協調</div>
+        <div class="skill-note">同時說服技術和非技術的人</div>
+        <div class="skill-level"><div class="sl on" style="background:var(--pm)"></div><div class="sl on" style="background:var(--pm)"></div><div class="sl on" style="background:var(--pm)"></div><div class="sl on" style="background:var(--pm)"></div><div class="sl on" style="background:var(--pm)"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name" style="color:var(--pm-l)">數據分析</div>
+        <div class="skill-note">會看GA、SQL基礎、數字敏感度</div>
+        <div class="skill-level"><div class="sl on" style="background:var(--pm)"></div><div class="sl on" style="background:var(--pm)"></div><div class="sl on" style="background:var(--pm)"></div><div class="sl on" style="background:var(--pm)"></div><div class="sl"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name" style="color:var(--pm-l)">技術理解</div>
+        <div class="skill-note">不用會寫程式，但要懂API、資料庫概念</div>
+        <div class="skill-level"><div class="sl on" style="background:var(--pm)"></div><div class="sl on" style="background:var(--pm)"></div><div class="sl on" style="background:var(--pm)"></div><div class="sl"></div><div class="sl"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name" style="color:var(--pm-l)">用戶同理心</div>
+        <div class="skill-note">能站在用戶角度想問題</div>
+        <div class="skill-level"><div class="sl on" style="background:var(--pm)"></div><div class="sl on" style="background:var(--pm)"></div><div class="sl on" style="background:var(--pm)"></div><div class="sl on" style="background:var(--pm)"></div><div class="sl"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name" style="color:var(--pm-l)">決策力</div>
+        <div class="skill-note">在資訊不完整時仍能做判斷</div>
+        <div class="skill-level"><div class="sl on" style="background:var(--pm)"></div><div class="sl on" style="background:var(--pm)"></div><div class="sl on" style="background:var(--pm)"></div><div class="sl on" style="background:var(--pm)"></div><div class="sl on" style="background:var(--pm)"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Personality -->
+  <div class="sec" style="background:rgba(124,106,245,0.06); border:1px solid rgba(124,106,245,0.15);">
+    <div class="sec-title" style="color:var(--pm-l)">適合的個性特點</div>
+    <div class="traits">
+      <span class="trait" style="border-color:rgba(124,106,245,0.4); color:var(--pm-l); background:rgba(124,106,245,0.1);">喜歡主導事情</span>
+      <span class="trait" style="border-color:rgba(124,106,245,0.4); color:var(--pm-l); background:rgba(124,106,245,0.1);">有主見不怕衝突</span>
+      <span class="trait" style="border-color:rgba(124,106,245,0.4); color:var(--pm-l); background:rgba(124,106,245,0.1);">對用戶行為好奇</span>
+      <span class="trait" style="border-color:rgba(124,106,245,0.4); color:var(--pm-l); background:rgba(124,106,245,0.1);">耐得住模糊和不確定</span>
+      <span class="trait" style="border-color:rgba(124,106,245,0.4); color:var(--pm-l); background:rgba(124,106,245,0.1);">溝通能力強</span>
+      <span class="trait" style="border-color:rgba(124,106,245,0.4); color:var(--pm-l); background:rgba(124,106,245,0.1);">有整體全局觀</span>
+      <span class="trait" style="border-color:rgba(124,106,245,0.3); color:rgba(124,106,245,0.5); background:transparent;">⚠ 不適合只想安靜做事的人</span>
+    </div>
+  </div>
+
+  <!-- Fit for you -->
+  <div class="you-box" style="background:rgba(124,106,245,0.06); border:1px solid rgba(124,106,245,0.2);">
+    <div class="you-box-title" style="color:var(--pm-l)">◆ 對你的優勢與挑戰</div>
+    <ul class="you-pros" style="margin-bottom:8px;">
+      <li><span>行政經驗讓你天然理解流程痛點，是PM的核心能力</span></li>
+      <li><span>資管背景讓你跟工程師溝通有基礎</span></li>
+      <li><span>AI工具能力是現在PM市場的加分項</span></li>
+    </ul>
+    <ul class="you-cons">
+      <li><span>需要很強的主動性和表達力，較需鍛煉</span></li>
+      <li><span>入門門檻高，Junior PM職缺少，競爭激烈</span></li>
+      <li><span>常常要同時管很多事，壓力不小</span></li>
+    </ul>
+  </div>
+
+  <!-- Roadmap -->
+  <div class="sec" style="background:rgba(124,106,245,0.06); border:1px solid rgba(124,106,245,0.15);">
+    <div class="sec-title" style="color:var(--pm-l)">你的轉職路線圖</div>
+    <div class="roadmap">
+      <div class="rm-step">
+        <div class="rm-left"><div class="rm-dot" style="background:var(--pm)"></div><div class="rm-line"></div></div>
+        <div class="rm-content"><div class="rm-period" style="color:var(--pm-l)">現在–2025年底</div><div class="rm-text">用Notion做一個公司內部流程改善專案，寫成案例。學習Figma基礎、練習寫PRD格式文件。</div></div>
+      </div>
+      <div class="rm-step">
+        <div class="rm-left"><div class="rm-dot" style="background:var(--pm)"></div><div class="rm-line"></div></div>
+        <div class="rm-content"><div class="rm-period" style="color:var(--pm-l)">2026上半年</div><div class="rm-text">考取NPDP或修Coursera產品管理課程。開始投Junior PM、PM助理、產品運營職缺試水溫。</div></div>
+      </div>
+      <div class="rm-step">
+        <div class="rm-left"><div class="rm-dot" style="background:var(--pm)"></div></div>
+        <div class="rm-content"><div class="rm-period" style="color:var(--pm-l)">2026下半年畢業後</div><div class="rm-text">帶著作品集和資管學歷正式求職，目標中小型軟體公司或新創PM職位。</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SA Panel ══════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-sa">
+
+  <div class="role-header" style="background:var(--sa-bg); border:1px solid rgba(42,175,176,0.25);">
+    <div class="role-icon">🔍</div>
+    <div>
+      <div class="role-title" style="color:var(--sa-l)">系統分析師</div>
+      <div class="role-en">SYSTEM ANALYST</div>
+      <div class="role-tagline">負責把業務需求翻譯成技術規格。<br>是業務部門與工程師之間的翻譯官，讓系統真正解決實際問題。</div>
+    </div>
+    <div class="salary-badge" style="background:rgba(42,175,176,0.15); border:1px solid rgba(42,175,176,0.4); color:var(--sa-l);">
+      年薪<br>70–130萬+
+    </div>
+  </div>
+
+  <div class="sec" style="background:var(--sa-bg); border:1px solid rgba(42,175,176,0.15);">
+    <div class="sec-title" style="color:var(--sa-l)">每天在做什麼</div>
+    <ul class="work-list">
+      <li><div class="wl-dot" style="background:var(--sa)"></div>訪談業務人員，了解他們的實際作業流程和痛點</li>
+      <li><div class="wl-dot" style="background:var(--sa)"></div>畫流程圖、系統架構圖，把需求文件化</li>
+      <li><div class="wl-dot" style="background:var(--sa)"></div>撰寫功能規格書（SRS），讓工程師知道要做什麼</li>
+      <li><div class="wl-dot" style="background:var(--sa)"></div>協助測試，確認系統符合原始需求</li>
+      <li><div class="wl-dot" style="background:var(--sa)"></div>系統上線後追蹤問題，做後續調整分析</li>
+      <li><div class="wl-dot" style="background:var(--sa)"></div>評估現有系統的改善方案，提出建議</li>
+    </ul>
+  </div>
+
+  <div class="sec" style="background:var(--sa-bg); border:1px solid rgba(42,175,176,0.15);">
+    <div class="sec-title" style="color:var(--sa-l)">需要具備的能力</div>
+    <div class="skills-grid">
+      <div class="skill-item">
+        <div class="skill-name" style="color:var(--sa-l)">流程分析</div>
+        <div class="skill-note">能把複雜業務流程拆解圖像化</div>
+        <div class="skill-level"><div class="sl on" style="background:var(--sa)"></div><div class="sl on" style="background:var(--sa)"></div><div class="sl on" style="background:var(--sa)"></div><div class="sl on" style="background:var(--sa)"></div><div class="sl on" style="background:var(--sa)"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name" style="color:var(--sa-l)">文件撰寫</div>
+        <div class="skill-note">清晰有條理的技術文件能力</div>
+        <div class="skill-level"><div class="sl on" style="background:var(--sa)"></div><div class="sl on" style="background:var(--sa)"></div><div class="sl on" style="background:var(--sa)"></div><div class="sl on" style="background:var(--sa)"></div><div class="sl on" style="background:var(--sa)"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name" style="color:var(--sa-l)">資料庫概念</div>
+        <div class="skill-note">SQL基礎、ER diagram、資料結構</div>
+        <div class="skill-level"><div class="sl on" style="background:var(--sa)"></div><div class="sl on" style="background:var(--sa)"></div><div class="sl on" style="background:var(--sa)"></div><div class="sl on" style="background:var(--sa)"></div><div class="sl"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name" style="color:var(--sa-l)">UML / 流程圖</div>
+        <div class="skill-note">會畫Use Case、序列圖、流程圖</div>
+        <div class="skill-level"><div class="sl on" style="background:var(--sa)"></div><div class="sl on" style="background:var(--sa)"></div><div class="sl on" style="background:var(--sa)"></div><div class="sl on" style="background:var(--sa)"></div><div class="sl"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name" style="color:var(--sa-l)">訪談技巧</div>
+        <div class="skill-note">能問出用戶真正的需求而非表面要求</div>
+        <div class="skill-level"><div class="sl on" style="background:var(--sa)"></div><div class="sl on" style="background:var(--sa)"></div><div class="sl on" style="background:var(--sa)"></div><div class="sl on" style="background:var(--sa)"></div><div class="sl"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name" style="color:var(--sa-l)">技術溝通</div>
+        <div class="skill-note">在業務與工程師之間做橋梁</div>
+        <div class="skill-level"><div class="sl on" style="background:var(--sa)"></div><div class="sl on" style="background:var(--sa)"></div><div class="sl on" style="background:var(--sa)"></div><div class="sl on" style="background:var(--sa)"></div><div class="sl"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec" style="background:var(--sa-bg); border:1px solid rgba(42,175,176,0.15);">
+    <div class="sec-title" style="color:var(--sa-l)">適合的個性特點</div>
+    <div class="traits">
+      <span class="trait" style="border-color:rgba(42,175,176,0.4); color:var(--sa-l); background:rgba(42,175,176,0.1);">喜歡把事情整理清楚</span>
+      <span class="trait" style="border-color:rgba(42,175,176,0.4); color:var(--sa-l); background:rgba(42,175,176,0.1);">細心有條理</span>
+      <span class="trait" style="border-color:rgba(42,175,176,0.4); color:var(--sa-l); background:rgba(42,175,176,0.1);">喜歡理解系統如何運作</span>
+      <span class="trait" style="border-color:rgba(42,175,176,0.4); color:var(--sa-l); background:rgba(42,175,176,0.1);">善於傾聽和整理資訊</span>
+      <span class="trait" style="border-color:rgba(42,175,176,0.4); color:var(--sa-l); background:rgba(42,175,176,0.1);">耐心處理細節</span>
+      <span class="trait" style="border-color:rgba(42,175,176,0.4); color:var(--sa-l); background:rgba(42,175,176,0.1);">把複雜變簡單的成就感</span>
+      <span class="trait" style="border-color:rgba(42,175,176,0.3); color:rgba(42,175,176,0.5); background:transparent;">⚠ 不適合討厭寫文件的人</span>
+    </div>
+  </div>
+
+  <div class="you-box" style="background:var(--sa-bg); border:1px solid rgba(42,175,176,0.2);">
+    <div class="you-box-title" style="color:var(--sa-l)">◆ 對你的優勢與挑戰</div>
+    <ul class="you-pros" style="margin-bottom:8px;">
+      <li><span>「把複雜變簡單」就是SA的核心工作，你天生適合</span></li>
+      <li><span>行政工作讓你最懂業務流程的真實痛點</span></li>
+      <li><span>Notion整理能力直接對應SA的文件化能力</span></li>
+      <li><span>資管課程的系統分析、資料庫科目完全對口</span></li>
+    </ul>
+    <ul class="you-cons">
+      <li><span>需要補強SQL和UML繪圖工具</span></li>
+      <li><span>傳統產業SA遠距機會較少，需鎖定軟體或顧問公司</span></li>
+    </ul>
+  </div>
+
+  <div class="sec" style="background:var(--sa-bg); border:1px solid rgba(42,175,176,0.15);">
+    <div class="sec-title" style="color:var(--sa-l)">你的轉職路線圖</div>
+    <div class="roadmap">
+      <div class="rm-step">
+        <div class="rm-left"><div class="rm-dot" style="background:var(--sa)"></div><div class="rm-line"></div></div>
+        <div class="rm-content"><div class="rm-period" style="color:var(--sa-l)">現在–2025年底</div><div class="rm-text">把現在行政工作的一個流程做成完整的流程圖+改善文件。練習SQL基礎（免費資源：SQLZoo、W3Schools）。</div></div>
+      </div>
+      <div class="rm-step">
+        <div class="rm-left"><div class="rm-dot" style="background:var(--sa)"></div><div class="rm-line"></div></div>
+        <div class="rm-content"><div class="rm-period" style="color:var(--sa-l)">2026上半年</div><div class="rm-text">學習UML、Visio或draw.io畫系統圖。資管學校的系統分析課認真修。開始投SA助理、Junior SA、IT業務分析師職缺。</div></div>
+      </div>
+      <div class="rm-step">
+        <div class="rm-left"><div class="rm-dot" style="background:var(--sa)"></div></div>
+        <div class="rm-content"><div class="rm-period" style="color:var(--sa-l)">2026下半年畢業後</div><div class="rm-text">這是你最推薦的轉職方向，背景契合度最高。目標ERP導入顧問、軟體公司SA、系統整合商SA職位。</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ BA Panel ══════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-ba">
+
+  <div class="role-header" style="background:var(--ba-bg); border:1px solid rgba(232,147,74,0.25);">
+    <div class="role-icon">📊</div>
+    <div>
+      <div class="role-title" style="color:var(--ba-l)">營運分析師</div>
+      <div class="role-en">BUSINESS / OPERATIONS ANALYST</div>
+      <div class="role-tagline">用數據找出業務問題，提出改善建議。<br>讓公司的每個決策都有數字支撐，是數據驅動時代最搶手的角色。</div>
+    </div>
+    <div class="salary-badge" style="background:rgba(232,147,74,0.15); border:1px solid rgba(232,147,74,0.4); color:var(--ba-l);">
+      年薪<br>65–120萬+
+    </div>
+  </div>
+
+  <div class="sec" style="background:var(--ba-bg); border:1px solid rgba(232,147,74,0.15);">
+    <div class="sec-title" style="color:var(--ba-l)">每天在做什麼</div>
+    <ul class="work-list">
+      <li><div class="wl-dot" style="background:var(--ba)"></div>整理各部門數據，做成儀表板讓管理層看懂</li>
+      <li><div class="wl-dot" style="background:var(--ba)"></div>分析用戶行為、轉換率、流失原因</li>
+      <li><div class="wl-dot" style="background:var(--ba)"></div>設計自動化報表，取代人工整理的重複工作</li>
+      <li><div class="wl-dot" style="background:var(--ba)"></div>找出流程中的瓶頸，提出改善方案</li>
+      <li><div class="wl-dot" style="background:var(--ba)"></div>用數據支撐決策，例如「應不應該開發這個功能」</li>
+      <li><div class="wl-dot" style="background:var(--ba)"></div>與各部門合作，把AI工具導入日常工作流程</li>
+    </ul>
+  </div>
+
+  <div class="sec" style="background:var(--ba-bg); border:1px solid rgba(232,147,74,0.15);">
+    <div class="sec-title" style="color:var(--ba-l)">需要具備的能力</div>
+    <div class="skills-grid">
+      <div class="skill-item">
+        <div class="skill-name" style="color:var(--ba-l)">Excel / 試算表</div>
+        <div class="skill-note">進階函數、樞紐分析、資料整理</div>
+        <div class="skill-level"><div class="sl on" style="background:var(--ba)"></div><div class="sl on" style="background:var(--ba)"></div><div class="sl on" style="background:var(--ba)"></div><div class="sl on" style="background:var(--ba)"></div><div class="sl on" style="background:var(--ba)"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name" style="color:var(--ba-l)">SQL基礎</div>
+        <div class="skill-note">從資料庫撈取、整理所需數據</div>
+        <div class="skill-level"><div class="sl on" style="background:var(--ba)"></div><div class="sl on" style="background:var(--ba)"></div><div class="sl on" style="background:var(--ba)"></div><div class="sl on" style="background:var(--ba)"></div><div class="sl"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name" style="color:var(--ba-l)">視覺化工具</div>
+        <div class="skill-note">Tableau、Power BI或Looker Studio</div>
+        <div class="skill-level"><div class="sl on" style="background:var(--ba)"></div><div class="sl on" style="background:var(--ba)"></div><div class="sl on" style="background:var(--ba)"></div><div class="sl on" style="background:var(--ba)"></div><div class="sl"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name" style="color:var(--ba-l)">AI工具應用</div>
+        <div class="skill-note">用AI加速資料整理和分析流程</div>
+        <div class="skill-level"><div class="sl on" style="background:var(--ba)"></div><div class="sl on" style="background:var(--ba)"></div><div class="sl on" style="background:var(--ba)"></div><div class="sl on" style="background:var(--ba)"></div><div class="sl on" style="background:var(--ba)"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name" style="color:var(--ba-l)">報告簡報</div>
+        <div class="skill-note">把數字變成主管看得懂的故事</div>
+        <div class="skill-level"><div class="sl on" style="background:var(--ba)"></div><div class="sl on" style="background:var(--ba)"></div><div class="sl on" style="background:var(--ba)"></div><div class="sl on" style="background:var(--ba)"></div><div class="sl"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name" style="color:var(--ba-l)">流程優化思維</div>
+        <div class="skill-note">找出浪費在哪裡、怎麼精簡</div>
+        <div class="skill-level"><div class="sl on" style="background:var(--ba)"></div><div class="sl on" style="background:var(--ba)"></div><div class="sl on" style="background:var(--ba)"></div><div class="sl on" style="background:var(--ba)"></div><div class="sl on" style="background:var(--ba)"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec" style="background:var(--ba-bg); border:1px solid rgba(232,147,74,0.15);">
+    <div class="sec-title" style="color:var(--ba-l)">適合的個性特點</div>
+    <div class="traits">
+      <span class="trait" style="border-color:rgba(232,147,74,0.4); color:var(--ba-l); background:rgba(232,147,74,0.1);">對數字敏感</span>
+      <span class="trait" style="border-color:rgba(232,147,74,0.4); color:var(--ba-l); background:rgba(232,147,74,0.1);">喜歡找規律找答案</span>
+      <span class="trait" style="border-color:rgba(232,147,74,0.4); color:var(--ba-l); background:rgba(232,147,74,0.1);">喜歡優化和改善</span>
+      <span class="trait" style="border-color:rgba(232,147,74,0.4); color:var(--ba-l); background:rgba(232,147,74,0.1);">獨立作業能力強</span>
+      <span class="trait" style="border-color:rgba(232,147,74,0.4); color:var(--ba-l); background:rgba(232,147,74,0.1);">喜歡用工具解決問題</span>
+      <span class="trait" style="border-color:rgba(232,147,74,0.4); color:var(--ba-l); background:rgba(232,147,74,0.1);">有耐心處理資料</span>
+      <span class="trait" style="border-color:rgba(232,147,74,0.3); color:rgba(232,147,74,0.5); background:transparent;">⚠ 不適合完全不喜歡數字的人</span>
+    </div>
+  </div>
+
+  <div class="you-box" style="background:var(--ba-bg); border:1px solid rgba(232,147,74,0.2);">
+    <div class="you-box-title" style="color:var(--ba-l)">◆ 對你的優勢與挑戰</div>
+    <ul class="you-pros" style="margin-bottom:8px;">
+      <li><span>AI自動化能力是這個職位最直接的加分項</span></li>
+      <li><span>行政工作讓你最懂哪些流程在浪費時間</span></li>
+      <li><span>入門門檻最低，可以從現在的工作開始練習</span></li>
+      <li><span>遠距工作機會最多，最符合你的目標生活方式</span></li>
+    </ul>
+    <ul class="you-cons">
+      <li><span>需要補強SQL和資料視覺化工具</span></li>
+      <li><span>薪資天花板比PM略低，但成長空間仍大</span></li>
+    </ul>
+  </div>
+
+  <div class="sec" style="background:var(--ba-bg); border:1px solid rgba(232,147,74,0.15);">
+    <div class="sec-title" style="color:var(--ba-l)">你的轉職路線圖</div>
+    <div class="roadmap">
+      <div class="rm-step">
+        <div class="rm-left"><div class="rm-dot" style="background:var(--ba)"></div><div class="rm-line"></div></div>
+        <div class="rm-content"><div class="rm-period" style="color:var(--ba-l)">現在–2025年底</div><div class="rm-text">把現在行政工作的某個報表或流程，用AI工具自動化，記錄「省了多少時間」。這就是你最強的面試故事。</div></div>
+      </div>
+      <div class="rm-step">
+        <div class="rm-left"><div class="rm-dot" style="background:var(--ba)"></div><div class="rm-line"></div></div>
+        <div class="rm-content"><div class="rm-period" style="color:var(--ba-l)">2026上半年</div><div class="rm-text">學SQL（免費）、學Google Looker Studio或Power BI（免費）。做一個真實的數據儀表板作品放上履歷。開始投數據分析、營運分析助理職缺。</div></div>
+      </div>
+      <div class="rm-step">
+        <div class="rm-left"><div class="rm-dot" style="background:var(--ba)"></div></div>
+        <div class="rm-content"><div class="rm-period" style="color:var(--ba-l)">2026下半年畢業後</div><div class="rm-text">這條路入門最快，很多軟體公司、電商、新創都有這個職位。目標數據分析師、營運專員、AI流程優化專員。</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Verdict -->
+<div class="verdict">
+  <div class="verdict-title">◆ 針對你的最終建議</div>
+  <div class="verdict-text">
+    三個方向都能進軟體業、都能遠距、都有年薪百萬的天花板。<br><br>
+    <span class="hl-sa">系統分析師（SA）</span> 是你背景最吻合的路——「把複雜流程化為簡單文件」就是SA的核心工作，行政經驗是真正的優勢。<br><br>
+    <span class="hl-ba">營運分析師（BA）</span> 是入門最快的路——你的AI工具能力現在就可以開始做作品，不用等到畢業。<br><br>
+    <span class="hl-pm">產品經理（PM）</span> 是長期最有發展的路——但競爭最激烈，建議先從SA或BA進入軟體業，再往PM方向發展。<br><br>
+    <span class="hl">建議策略：</span>以SA為目標轉職，同時把BA的數據分析能力當作副技能練起來，這樣你進入軟體業後的上升空間會最大。
+  </div>
+</div>
+
+<script>
+function switchTab(type) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelector('.tab-' + type).classList.add('active');
+  document.getElementById('panel-' + type).classList.add('active');
+}
+</script>
+</body>
+</html>
